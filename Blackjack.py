@@ -5,21 +5,21 @@ pcards = []
 Round = 0
 dtrey = []
 deck = []
-cardset = {2,3,4,5,6,7,8,9,10,10,10,10,11}
+cardset = [2,3,4,5,6,7,8,9,10,10,10,10,11]
 profit = 0
 
-with open('results.csv', 'w', newline='') as csvfile:
-    fieldnames = ["Round", "Shown Dealer Card", "Player Total", "Soft", "Pair","Action","Profit"]
-    writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
-    writer.header()
 
+headers = ["Round", "Shown Dealer Card", "Player Total", "Soft", "Pair","Action","Profit"]
+
+with open("results.csv", mode="w", newline="", encoding="utf-8") as file:
+    writer = csv.writer(file)
+    writer.writerow(headers)
 
 
 for cards in cardset:
     for _ in range(4*8):
         deck.append(cards)
 
-#print(len(deck))
 
 def main():
     global pcards
@@ -29,6 +29,7 @@ def main():
     Round += 1 
     data = []
 
+    random.shuffle(deck)
 
     deal()
     dtotal = get_dtotal()
@@ -54,7 +55,12 @@ def main():
 
     data.append("Stand") 
 
-    if dtotal > ptotal:
+    #if dealer pulled 2 aces
+    if dtotal > 21:
+        dtotal -= 10
+
+    #check if 
+    if  dtotal > ptotal:
         profit -= 1
         data.append(profit)
     else:
@@ -66,19 +72,19 @@ def main():
             profit += 1
             data.append(profit) 
  
-    
+
 
 def stand():
     global dtotal
 
     while dtotal < 17:
-        pcards.append(random.choice(deck))
+        pcards.pop(deck)
         dtotal = get_dtotal()
 
 def deal():
     for _ in range(2):
-        pcards.append(random.choice(deck))
-        dcards.append(random.choice(deck))
+        pcards.pop(deck)
+        dcards.pop(deck)
     
 
 def get_dtotal():
