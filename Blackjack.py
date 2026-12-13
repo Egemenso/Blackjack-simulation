@@ -164,14 +164,14 @@ def main():
         else:
             data.append(0)
 
-        if pcards[0] == pcards[1] or (1 == pcards[0] and 11 ==pcards[1]) or (1 == pcards[1] and 11 ==pcards[0]):
+        if pcards[0] == pcards[1] or (1 == pcards[0] and 11 == pcards[1]) or (1 == pcards[1] and 11 ==pcards[0]):
             data.append(1)
         else:
             data.append(0)
 
         data.append("Hit")
 
-        if 21 > ptotal > dtotal:
+        if 21 >= ptotal > dtotal:
             profit += 1
             data.append(profit)
         elif ptotal == dtotal:
@@ -243,4 +243,3 @@ def pcheckA(ptotal):
 
 deal()
 main()
-print(len(deck))
