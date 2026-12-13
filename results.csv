@@ -1,0 +1,19 @@
+Round,Shown Dealer Card,Player Total,Soft,Pair,Action,Profit
+1,4,13,1,0,Stand,1
+1,4,20,0,0,Double,-1
+2,10,19,1,0,Stand,-2
+3,10,13,1,0,Stand,-3
+3,10,16,0,0,Double,-5
+3,10,17,0,0,Hit,-6
+4,11,20,1,1,Stand,-5
+5,7,9,1,0,Stand,-6
+5,7,19,0,0,Double,-4
+6,4,20,1,1,Stand,-3
+7,5,10,1,0,Stand,-2
+7,5,14,0,0,Double,-4
+7,5,22,0,0,Hit,-3
+8,8,9,1,0,Stand,-4
+8,8,19,0,0,Double,-6
+9,9,15,1,0,Stand,-5
+9,9,24,0,0,Double,-7
+10,10,21,1,0,Stand,-6

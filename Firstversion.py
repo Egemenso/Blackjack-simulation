@@ -82,25 +82,9 @@ def main():
                 data.append(profit)
                 break
             else: #21>=dtotal>=17 so stop pulling cards
-                if  dtotal > ptotal: 
-                    profit -= 1
-                    data.append(profit)
-                elif dtotal == ptotal: 
-                    data.append(profit)
-                else:
-                    if ptotal > dtotal:
-                        profit += 1
-                        data.append(profit) 
+                winloss(dtotal, ptotal, profit, 1)
     else: #21>=dtotal>=17 so stop pulling cards
-        if  dtotal > ptotal: 
-            profit -= 1
-            data.append(profit)
-        elif dtotal == ptotal: 
-            data.append(profit)
-        else:
-            if ptotal > dtotal:
-                profit += 1
-                data.append(profit)             
+        winloss(dtotal, ptotal, profit, 1)            
         
 
         
@@ -187,25 +171,9 @@ def main():
                             data.append(profit)
                             break
                         else: #21>=dtotal>=17 so stop pulling cards
-                            if  dtotal > ptotal: 
-                                profit -= 1
-                                data.append(profit)
-                            elif dtotal == ptotal: 
-                                data.append(profit)
-                            else:
-                                if ptotal > dtotal:
-                                    profit += 1
-                                    data.append(profit)
+                            winloss(dtotal, ptotal, profit, 1)
             else: #21>=dtotal>=17 so stop pulling cards
-                if  dtotal > ptotal: 
-                    profit -= 1
-                    data.append(profit)
-                elif dtotal == ptotal: 
-                    data.append(profit)
-                else:
-                    if ptotal > dtotal:
-                        profit += 1
-                        data.append(profit) 
+                winloss(dtotal, ptotal, profit, 1) 
                                        
 
 
@@ -218,14 +186,7 @@ def main():
 
         data.append("Double")
         
-        if 21 >= ptotal > dtotal:
-            profit += 2
-            data.append(profit)
-        elif ptotal == dtotal:
-            data.append(profit)
-        else:
-            profit -= 2
-            data.append(profit)
+        winloss(dtotal, ptotal, profit, 2)
          
         
         with open("results.csv", mode="a", newline="", encoding="utf-8") as file:
@@ -311,22 +272,14 @@ def main():
                                     profit += 1
                                     data.append(profit)
             else: #21>=dtotal>=17 so stop pulling cards
-                if  dtotal > ptotal: 
-                    profit -= 1
-                    data.append(profit)
-                elif dtotal == ptotal: 
-                    data.append(profit)
-                else:
-                    if ptotal > dtotal:
-                        profit += 1
-                        data.append(profit)        
+                winloss(dtotal, ptotal, profit, 1)       
 
         with open("results.csv", mode="a", newline="", encoding="utf-8") as file:
             writer = csv.writer(file)
             writer.writerow(data)
 
-        data.clear()    
-    
+        data.clear()
+        clearcards()    
     
 
 
