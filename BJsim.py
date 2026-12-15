@@ -39,8 +39,9 @@ def main():
 
     data.append(Round)
     data.append(dcards[0])
-
+    #===========================================================
     #STAND
+    #===========================================================
     if ptotal > 21: #before sending data check if there is 2 aces 
         pcheckA(ptotal)
         ptotal = get_ptotal()
@@ -63,7 +64,7 @@ def main():
     dtotal = stand(dtotal) #get the dealers result
 
 
-    if 21 >= ptotal > dtotal or dtotal > 21: #if player didnt bust and bigger then dealer or dealer busted
+    if 21 >= ptotal > dtotal or (dtotal > 21 and ptotal <= 21): #if player didnt bust and bigger then dealer or dealer busted while player didnt
         data.append(1)
     elif ptotal == dtotal: #if equal
         data.append(0)
@@ -76,7 +77,9 @@ def main():
         writer.writerow(data)  
     data.clear()
 
+    #===========================================================
     #HIT/DOUBLE
+    #===========================================================
     if ptotal < standtotal + 1:   
         data = []
        
@@ -106,7 +109,7 @@ def main():
 
         data.append("Double") 
 
-        if 21 >= ptotal > dtotal or dtotal > 21: #if dealer player was bigger or dealer busted
+        if 21 >= ptotal > dtotal or (dtotal > 21 and ptotal <= 21): #if dealer player was bigger or dealer busted
             data.append(2)
         elif ptotal == dtotal: #if equal
             data.append(0)
@@ -122,7 +125,7 @@ def main():
 
         data.append("Hit")
         
-        if 21 >= ptotal > dtotal or dtotal > 21:
+        if 21 >= ptotal > dtotal or (dtotal > 21 and ptotal <= 21): 
             data.append(1)
         elif ptotal == dtotal:
             data.append(0)
@@ -137,6 +140,10 @@ def main():
         data.clear()    
 
 
+
+    #=====================================================
+    #SECOND HIT
+    #=====================================================
     while ptotal < standtotal: #continue hitting untill we get over standing point
         data = []
        
@@ -167,7 +174,7 @@ def main():
         data.append("Hit")
 
         stand(dtotal)
-        if dtotal > 21 or 21 >= ptotal > dtotal:
+        if 21 >= ptotal > dtotal or (dtotal > 21 and ptotal <= 21):
             data.append(1)
         elif dtotal == ptotal:
             data.append(0)
@@ -187,7 +194,7 @@ def main():
 def hit(ptotal):
     pcards.append(deck.pop())  
     ptotal = get_ptotal() 
-    
+
 def stand(dtotal):
 
     while dtotal < 17:
