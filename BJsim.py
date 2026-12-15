@@ -8,6 +8,7 @@ cardset = [2,3,4,5,6,7,8,9,10,10,10,10,11]
 profit = 0
 standtotal=17
 deckamount=8
+roundamount = 10 
 
 headers = ["Round", "Shown Dealer Card", "Player Total", "Soft", "Pair","Action","Profit"]
 
@@ -17,23 +18,21 @@ with open("results.csv", mode="a", newline="", encoding="utf-8") as file:
         writer.writerow(headers)
 
 
-for cards in cardset:
-    for _ in range(4 * deckamount):
-        deck.append(cards)
-
-random.shuffle(deck)
-
-
 def main():
     global standtotal
     global pcards
     global dcards
     global Round
     global profit
-    Round += 1 
-    data = []
+    global bust
+    Round += 1  #add a round for every round to keep track
+    data = [] # data list to send to csv
 
-    deal()
+
+    deal() #deal dealer and player cards
+
+    if len(deck) < 13 * deckamount / 4: #if we went through 75% of the deck then resuffle the deck
+        newdeck()
     
     dtotal = get_dtotal()
     ptotal = get_ptotal()
@@ -42,34 +41,36 @@ def main():
     data.append(dcards[0])
 
     #STAND
-    if ptotal > 21:
+    if ptotal > 21: #before sending data check if there is 2 aces 
         pcheckA(ptotal)
         ptotal = get_ptotal()
         data.append(ptotal)
-        data.append(0)
     else:
         data.append(ptotal)
-        data.append(1)
 
-    if pcards[0] == pcards[1] or (1 in pcards and 11 in pcards):
+    if 11 in pcards: #check if soft or hard
+        data.append(1)
+    else:
+        data.append(0)
+        
+
+    if pcards[0] == pcards[1] or (1 in pcards and 11 in pcards): #check for pairs
         data.append(1)
     else:
         data.append(0) 
 
-    data.append("Stand") 
-    dtotal = stand(dtotal)
+    data.append("Stand") #action
+    dtotal = stand(dtotal) #get the dealers result
 
 
-    if  21 >= dtotal > ptotal:
-        profit -= 1
-        data.append(profit)
-    elif dtotal == ptotal:
-        data.append(profit)
+    if 21 >= ptotal > dtotal or dtotal > 21: #if player didnt bust and bigger then dealer or dealer busted
+        data.append(1)
+    elif ptotal == dtotal: #if equal
+        data.append(0)
     else:
-        profit += 1
-        data.append(profit)
+        data.append(-1) #if dealer bigger then player 
 
-    
+    #send info to csv
     with open("results.csv", mode="a", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
         writer.writerow(data)  
@@ -82,10 +83,10 @@ def main():
         data.append(Round)
         data.append(dcards[0])
 
-        pcards.append(deck.pop())
+        pcards.append(deck.pop()) #add a new card to player cards
         ptotal = get_ptotal()
         
-        if ptotal > 21:
+        if ptotal > 21:     # check for ace before sending total
             pcheckA(ptotal)
             ptotal = get_ptotal()
             data.append(ptotal)
@@ -93,35 +94,50 @@ def main():
             data.append(ptotal)
             
 
-        if 11 in pcards:
+        if 11 in pcards: #hard or soft
             data.append(1)
         else:
             data.append(0)
 
         if pcards[0] == pcards[1] or (1 == pcards[0] and 11 ==pcards[1]) or (1 == pcards[1] and 11 ==pcards[0]):
-            data.append(1)
+            data.append(1)  #check for pair
         else:
             data.append(0)
 
-        data.append("Double")
+        data.append("Double") 
 
-        if 21 > ptotal > dtotal:
-            profit += 2
-            data.append(profit)
-        elif ptotal == dtotal:
-            data.append(profit)
-        else:
-            profit -= 2
-            data.append(profit)
+        if 21 >= ptotal > dtotal or dtotal > 21: #if dealer player was bigger or dealer busted
+            data.append(2)
+        elif ptotal == dtotal: #if equal
+            data.append(0)
+        elif dtotal > ptotal or ptotal > 21: #if dealer was bigger or player busted
+            data.append(-2)
 
         with open("results.csv", mode="a", newline="", encoding="utf-8") as file:
             writer = csv.writer(file)
             writer.writerow(data) 
+        
+        data.pop(-1)    #only change the last two because same would happen if we hitted 
+        data.pop(-1)
 
+        data.append("Hit")
+        
+        if 21 >= ptotal > dtotal or dtotal > 21:
+            data.append(1)
+        elif ptotal == dtotal:
+            data.append(0)
+        elif dtotal > ptotal or ptotal > 21:
+            data.append(-1)
+         
+        
+        with open("results.csv", mode="a", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            writer.writerow(data)  
+        data.clear()
         data.clear()    
 
 
-    while ptotal < standtotal: 
+    while ptotal < standtotal: #continue hitting untill we get over standing point
         data = []
        
         data.append(Round)
@@ -150,34 +166,28 @@ def main():
 
         data.append("Hit")
 
-        if dtotal >= standtotal:
-            if  21 >= dtotal > ptotal:
-                profit -= 1
-                data.append(profit)
-            elif dtotal == ptotal:
-                data.append(profit)
-            else:
-                profit += 1
-                data.append(profit)
-        else:
-            data.append(profit)
+        stand(dtotal)
+        if dtotal > 21 or 21 >= ptotal > dtotal:
+            data.append(1)
+        elif dtotal == ptotal:
+            data.append(0)
+        elif dtotal > ptotal or ptotal > 21:
+            data.append(-1)
+
+
 
         with open("results.csv", mode="a", newline="", encoding="utf-8") as file:
             writer = csv.writer(file)
             writer.writerow(data)
 
         data.clear()
-    clearcards()    
+    clearcards()    #finished the round simulation clear the table and start again
     
-    
-
 
 def hit(ptotal):
     pcards.append(deck.pop())  
     ptotal = get_ptotal() 
- 
-
-
+    
 def stand(dtotal):
 
     while dtotal < 17:
@@ -197,7 +207,16 @@ def deal():
 def clearcards():
     pcards.clear()
     dcards.clear()
-            
+
+def newdeck():
+    global deckamount
+
+    deck.clear()    
+    for cards in cardset:
+        for _ in range(4 * deckamount):
+            deck.append(cards)
+
+    random.shuffle(deck)            
 
 def get_dtotal():
     total = 0
@@ -228,6 +247,6 @@ def pcheckA(ptotal):
         ptotal = get_ptotal()
 
 
-
-for i in range(10):
+newdeck() #create initial deck
+for i in range(roundamount): #run the simulation for x amount of rounds
     main()
